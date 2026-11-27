@@ -342,18 +342,14 @@ ${typeof window !== 'undefined' ? window.location.origin : 'https://ku94run-chal
         );
         alert(`${existingUser.displayName || emailToGrant}님이 운영진으로 지정되었습니다!`);
       } else {
-        // 아직 미가입자이면 사전 등록 (setDoc 사용)
-        const fakeUid = `admin_${Date.now()}`;
-        const newAdminDoc: UserProfile = {
-          uid: fakeUid,
+        // 아직 미가입자이면 admin_invites/{email} 컬렉션에 안전하게 사전 초대 등록
+        await setDoc(doc(db, 'admin_invites', emailToGrant), {
           email: emailToGrant,
           displayName: '초대된 운영진',
-          role: 'admin',
+          invitedBy: profile?.email || '',
           createdAt: Date.now(),
-        };
-        await setDoc(doc(db, 'users', fakeUid), newAdminDoc as any);
-        setUserList((prev) => [newAdminDoc, ...prev]);
-        alert(`${emailToGrant} 이메일이 운영진으로 사전 등록되었습니다.\n해당 구글 계정으로 로그인 시 즉시 운영진 권한이 부여됩니다.`);
+        });
+        alert(`${emailToGrant} 이메일이 운영진으로 사전 초대되었습니다.\n해당 구글 계정으로 첫 로그인 시 즉시 운영진 권한이 부여됩니다.`);
       }
       const sheetId = activeChallenge?.spreadsheetId || DEFAULT_MASTER_SPREADSHEET_ID;
       grantSheetEditPermissions(sheetId, [emailToGrant]).catch(() => {});

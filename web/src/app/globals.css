@@ -56,3 +56,50 @@ html, body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+
+/* 100일·랭킹·내 기록·모달 등 레거시 라이트 카드 다크모드 통일 */
+.dark .bg-white {
+  background-color: #1c1518;
+}
+.dark .bg-white\/95 {
+  background-color: rgba(28, 21, 24, 0.95);
+}
+.dark .bg-gray-50,
+.dark .bg-\[\#fbf8f5\],
+.dark .bg-\[\#fffaf0\],
+.dark .bg-\[\#fdf7f9\] {
+  background-color: #231a1e;
+}
+.dark .bg-gray-100 {
+  background-color: #2c2126;
+}
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .border-\[\#eadfe2\],
+.dark .border-\[\#e9d8b5\] {
+  border-color: #382a30;
+}
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-\[\#2b1b20\] {
+  color: #f5e9ec;
+}
+.dark .text-gray-700,
+.dark .text-gray-600 {
+  color: #d6c5cb;
+}
+.dark .text-gray-500 {
+  color: #a9959c;
+}
+.dark .text-\[\#7a1735\] {
+  color: #ff5e84;
+}
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #231a1e;
+  color: #f5e9ec;
+  border-color: #3d2e35;
+}

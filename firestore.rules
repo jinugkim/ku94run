@@ -5,7 +5,7 @@ rules_version = '2';
 // ===============================================================
 //
 // Collection: users/{userId}
-// Document ID: Firebase Auth UID (or temporary pre-invite ID `admin_{timestamp}`)
+// Document ID: Firebase Auth UID
 // Fields:
 //   - uid: string (required, immutable, 1..128 chars, matches document ID)
 //   - email: string (required, 0..320 chars, valid email format when non-empty)
@@ -18,6 +18,14 @@ rules_version = '2';
 //   - pushEnabled: bool (optional)
 //   - fcmToken: string | null (optional, max 512 chars)
 //   - fcmUpdatedAt: number (optional, epoch ms > 0)
+//
+// Collection: admin_invites/{inviteEmail}
+// Document ID: Normalized lowercase email address of pre-invited admin
+// Fields:
+//   - email: string (required, immutable, lowercase valid email, matches document ID, max 320 chars)
+//   - displayName: string (required, 0..100 chars)
+//   - invitedBy: string (required, 0..320 chars, empty or valid email)
+//   - createdAt: number (required, epoch ms > 0)
 //
 // Collection: challenges/{challengeId}
 // Document ID: Challenge ID (e.g., `ku94run-2026-{timestamp}`)
@@ -82,11 +90,20 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    function isSuperAdmin() {
+    function hasVerifiedEmail() {
       return isAuthenticated()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'jinug.kim@gmail.com'
         && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return hasVerifiedEmail()
+        && request.auth.token.email.lower() == 'jinug.kim@gmail.com';
+    }
+
+    function hasAdminInvite() {
+      return hasVerifiedEmail()
+        && exists(/databases/$(database)/documents/admin_invites/$(request.auth.token.email.lower()));
     }
 
     function isFirestoreAdmin() {
@@ -209,6 +226,27 @@ service cloud.firestore {
         && (!('fcmUpdatedAt' in data) || isValidEpochMs(data.fcmUpdatedAt));
     }
 
+    function isValidAdminInvite(data, inviteEmail) {
+      return hasOnlyAllowedFields([
+          'email',
+          'displayName',
+          'invitedBy',
+          'createdAt'
+        ])
+        && hasRequiredFields([
+          'email',
+          'displayName',
+          'invitedBy',
+          'createdAt'
+        ])
+        && isValidEmail(data.email)
+        && data.email == data.email.lower()
+        && data.email == inviteEmail
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.invitedBy is string && (data.invitedBy == '' || isValidEmail(data.invitedBy))
+        && isValidEpochMs(data.createdAt);
+    }
+
     function isValidChallenge(data) {
       return hasOnlyAllowedFields([
           'id',
@@ -328,12 +366,13 @@ service cloud.firestore {
 
     // 1. Users
     match /users/{userId} {
-      // Authenticated read required for admin management and first-login pre-invite lookup
-      allow read: if isAuthenticated();
+      // Strict PII protection: users can read only their own profile; admins can read/list all users
+      allow read: if isOwner(userId) || isAdmin();
 
       // Create:
-      // - Admin/SuperAdmin can create any valid user doc (including pre-invited admin docs)
-      // - Normal user can create only their own doc with role == 'member'
+      // - Admin/SuperAdmin can create any valid user doc
+      // - Normal user can create only their own doc with role == 'member',
+      //   OR role == 'admin' if they have a verified email matching an admin_invites/{email} doc
       allow create: if isAuthenticated()
         && isValidUser(request.resource.data)
         && request.resource.data.uid == userId
@@ -342,7 +381,13 @@ service cloud.firestore {
           || (
             isOwner(userId)
             && uidUnchanged()
-            && request.resource.data.role == 'member'
+            && (
+              request.resource.data.role == 'member'
+              || (
+                request.resource.data.role == 'admin'
+                && hasAdminInvite()
+              )
+            )
           )
         );
 
@@ -371,19 +416,26 @@ service cloud.firestore {
           )
         );
 
-      // Delete:
-      // - Admin/SuperAdmin can delete any user doc
-      // - Authenticated user can delete ONLY a pre-invited `admin_*` doc matching their verified email
+      // Delete: Admin/SuperAdmin only
+      allow delete: if isAdmin();
+    }
+
+    // 2. Admin Invites (Pre-invited admin promotion; Admin-managed, self-verifiable & consumable)
+    match /admin_invites/{inviteEmail} {
+      allow get: if isAdmin()
+        || (hasVerifiedEmail() && request.auth.token.email.lower() == inviteEmail);
+
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidAdminInvite(request.resource.data, inviteEmail);
+
+      allow update: if isAdmin()
+        && isValidAdminInvite(request.resource.data, inviteEmail)
+        && areImmutableFieldsUnchanged(['email']);
+
       allow delete: if isAdmin()
-        || (
-          isAuthenticated()
-          && userId != request.auth.uid
-          && userId.matches('^admin_\\d+$')
-          && request.auth.token.email is string
-          && request.auth.token.email_verified == true
-          && resource.data.email is string
-          && resource.data.email.lower() == request.auth.token.email.lower()
-        );
+        || (hasVerifiedEmail() && request.auth.token.email.lower() == inviteEmail);
     }
 
     // 2. Challenges (Public read for pre-login leaderboard; Admin-only writes)

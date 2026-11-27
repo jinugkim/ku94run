@@ -100,29 +100,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               await setDoc(userDocRef, { role: 'admin' }, { merge: true });
             }
           } else {
-            // 이메일로 사전 초대된 관리자인지 확인
+            // admin_invites/{normalizedEmail} 문서로 사전 초대된 관리자인지 확인
             let isInvitedAdmin = isSuper;
+            let inviteDocRef = normalizedEmail ? doc(db, 'admin_invites', normalizedEmail) : null;
+            let hasInviteDoc = false;
             try {
-              if (normalizedEmail) {
-                const q = query(collection(db, 'users'), where('email', '==', normalizedEmail));
-                const snap = await getDocs(q);
-                if (!snap.empty) {
-                  const preDoc = snap.docs[0];
-                  const preData = preDoc.data() as UserProfile;
-                  if (preData.role === 'admin') isInvitedAdmin = true;
-                  // 임시 생성되었던 fake UID 문서 정리
-                  if (preDoc.id !== fbUser.uid) {
-                    try {
-                      await deleteDoc(preDoc.ref);
-                    } catch {}
-                  }
+              if (inviteDocRef) {
+                const inviteSnap = await getDoc(inviteDocRef);
+                if (inviteSnap.exists()) {
+                  isInvitedAdmin = true;
+                  hasInviteDoc = true;
                 }
               }
             } catch (err) {
               console.warn('Pre-registered admin check warning:', err);
             }
 
-            // 최초 로그인 사용자: Firestore users 컬렉션에 즉시 영구 저장!
+            // 최초 로그인 사용자: Firestore users 컬렉션에 즉시 영구 저장
             finalProfile = {
               uid: fbUser.uid,
               email: fbUser.email || '',
@@ -134,6 +128,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               updatedAt: Date.now(),
             };
             await setDoc(userDocRef, finalProfile, { merge: true });
+
+            // 권한 승격 완료 후 1회성 초대 문서 정리
+            if (hasInviteDoc && inviteDocRef) {
+              try {
+                await deleteDoc(inviteDocRef);
+              } catch {}
+            }
           }
 
           setProfile(finalProfile);

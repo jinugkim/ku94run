@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   description: '고려대학교 94학번 러닝 모임 100일 챌린지 · 월간 가민 챌린지 통합 웹앱',
   manifest: '/manifest.json',
   icons: {
-    icon: '/favicon.svg',
-    apple: '/icons/icon.svg',
+    icon: '/icons/icon-192.png',
+    apple: '/icons/apple-touch-icon.png',
   },
 };
 

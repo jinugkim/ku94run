@@ -23,14 +23,14 @@ jobs:
           <html lang="ko">
           <head>
             <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=https://ku94run-challenge.web.app/">
-            <link rel="canonical" href="https://ku94run-challenge.web.app/">
+            <meta http-equiv="refresh" content="0; url=https://ku94run.web.app/">
+            <link rel="canonical" href="https://ku94run.web.app/">
             <title>KU94 RUN 이동 중...</title>
-            <script>window.location.replace("https://ku94run-challenge.web.app/");</script>
+            <script>window.location.replace("https://ku94run.web.app/");</script>
           </head>
           <body style="font-family:-apple-system,sans-serif;text-align:center;padding:48px;">
             <p>KU94 RUN 통합 웹앱으로 이동 중입니다...</p>
-            <p><a href="https://ku94run-challenge.web.app/">바로 이동하기</a></p>
+            <p><a href="https://ku94run.web.app/">바로 이동하기</a></p>
           </body>
           </html>
           EOF

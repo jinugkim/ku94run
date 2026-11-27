@@ -52,8 +52,8 @@ export default function MonthlyArchiveView({ archives }: MonthlyArchiveViewProps
             {currentArchive.title}
           </h3>
           <p className="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">
-            {currentArchive.end_date} · 목표 {currentArchive.target_distance_km}km · 참가{' '}
-            {currentArchive.participants.length}명
+            {(currentArchive.end_date || '').replace(/T\d{2}:\d{2}:\d{2}(\.\d+)?$/, '')} · 목표{' '}
+            {currentArchive.target_distance_km}km · 참가 {currentArchive.participants.length}명
           </p>
         </div>
 

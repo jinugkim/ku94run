@@ -2,7 +2,7 @@
 
 고려대학교 94학번 러닝 크루(KU94 RUN)의 **100일 챌린지**, **월간 가민(Garmin) 챌린지**, **과거 시즌 아카이브**를 단일 저장소와 **Google Platform(Firebase Hosting · Cloud Firestore · Cloud Run Job · Cloud Scheduler)**으로 통합한 프로젝트입니다.
 
-- **대표 URL**: https://ku94run-challenge.web.app/ (`/monthly/` 월간 가민 챌린지, `/admin/` 운영진 콘솔)
+- **대표 URL**: https://ku94run.web.app/ (`/monthly/` 월간 가민 챌린지, `/admin/` 운영진 콘솔)
 - **월간 수집 아키텍처**: `Cloud Scheduler` → `Cloud Run Job (ku94run-monthly-collect, asia-northeast3)` → `Cloud Firestore` (GitHub Actions 미사용)
 
 ## 디렉토리 구조

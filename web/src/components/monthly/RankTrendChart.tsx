@@ -7,7 +7,7 @@ interface RankTrendChartProps {
   snapshots: MonthlySnapshot[];
 }
 
-const LINE_COLORS = ['#7a1735', '#d97706', '#2563eb', '#059669', '#9333ea', '#64748b'];
+const LINE_COLORS = ['#e11d48', '#d97706', '#3b82f6', '#10b981', '#a855f7', '#94a3b8'];
 
 export default function RankTrendChart({ snapshots }: RankTrendChartProps) {
   if (!snapshots || snapshots.length < 2) {

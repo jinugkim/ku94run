@@ -18,7 +18,7 @@ COL_MONTHLY_CURRENT = "monthly_current"
 COL_MONTHLY_ARCHIVES = "monthly_archives"
 COL_MONTHLY_YEARLY = "monthly_yearly"
 
-DEFAULT_REPORT_URL = "https://ku94run-challenge.web.app/monthly/"
+DEFAULT_REPORT_URL = "https://ku94run.web.app/monthly/"
 
 
 def get_firestore_client() -> Any:

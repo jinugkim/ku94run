@@ -1,9 +1,4 @@
-"""End-to-end Garmin monthly challenge pipeline publishing directly to Firestore.
-
-Git main branch auto-commits and static HTML generation have been removed;
-the Next.js web app reads `monthly_current`, `monthly_archives`, and `monthly_yearly`
-directly from Cloud Firestore.
-"""
+"""End-to-end Garmin monthly challenge pipeline publishing directly to Firestore."""
 
 from __future__ import annotations
 
@@ -25,7 +20,6 @@ from firestore_publisher import (
     publish_yearly_aggregation,
 )
 from garmin_client import GarminSessionManager
-from kakao_messenger import KakaoMemoSender
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -44,7 +38,6 @@ def main() -> None:
     target_distance_km: float | None = None
     active_challenge = None
 
-    # Step 1: Auto-discover active crew challenge from Garmin Connect
     try:
         discovered = client.discover_crew_challenge(today=today)
         if discovered:
@@ -68,7 +61,6 @@ def main() -> None:
     except Exception as exc:
         logger.warning("Auto-discovery from Garmin Connect encountered an issue: %s", exc)
 
-    # Step 2: Fallback to local YAML registry
     if not challenge_uuid:
         try:
             active_challenge = load_active_challenge(today, registry_dir=REGISTRY_DIR)
@@ -80,7 +72,6 @@ def main() -> None:
         except Exception as exc:
             logger.info("Registry lookup fallback note: %s", exc)
 
-    # Step 3: Fallback to global env var
     if not challenge_uuid:
         challenge_uuid = config.garmin_challenge_uuid
 
@@ -107,14 +98,11 @@ def main() -> None:
     report = build_coaching_report(result)
     report_url = os.getenv("REPORT_BASE_URL", DEFAULT_REPORT_URL)
 
-    publish_monthly_update(db, result, report, report_url=report_url)
+    publish_monthly_update(db, result)
     logger.info("Published monthly update to Firestore for %s", result.challenge_name)
 
     courier: Courier = SlackCourier(config.slack_webhook_url) if config.slack_webhook_url else ConsoleCourier()
     courier.send(result, report, report_url)
-
-    if os.getenv("KAKAO_SEND_ENABLED", "false").strip().lower() in {"1", "true", "yes"}:
-        KakaoMemoSender().send(result, report)
 
 
 if __name__ == "__main__":

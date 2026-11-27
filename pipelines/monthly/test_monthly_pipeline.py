@@ -1,4 +1,4 @@
-"""Unit tests for monthly analytics, coaching summary, and Firestore publishing."""
+"""Unit tests for monthly analytics and Firestore publishing."""
 
 from __future__ import annotations
 
@@ -7,11 +7,10 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from analytics import build_coaching_report, coach_summary_text, compute_yearly_champion, infer_tier
+from analytics import build_coaching_report, compute_yearly_champion, infer_tier
 from firestore_publisher import (
     COL_MONTHLY_ARCHIVES,
     COL_MONTHLY_CURRENT,
-    COL_MONTHLY_DELIVERY,
     COL_MONTHLY_YEARLY,
     publish_monthly_update,
 )
@@ -104,13 +103,10 @@ def _sample_result() -> ChallengeAnalysisResult:
     )
 
 
-def test_coaching_and_summary_length() -> None:
+def test_coaching_summary() -> None:
     res = _sample_result()
     report = build_coaching_report(res)
     assert "2.5km" in report
-    summary = coach_summary_text(res, report)
-    assert len(summary) <= 200
-    assert "KU94RUN 11월챌린지" in summary
 
 
 def test_tier_classification() -> None:
@@ -151,17 +147,14 @@ def test_yearly_champion_aggregation() -> None:
 def test_publish_monthly_update_and_rollover() -> None:
     db = _MemDB()
     res = _sample_result()
-    report = build_coaching_report(res)
 
-    publish_monthly_update(db, res, report, today=datetime(2026, 11, 27, 7, 50, tzinfo=KST))
+    publish_monthly_update(db, res, today=datetime(2026, 11, 27, 7, 50, tzinfo=KST))
 
     assert "latest" in db.store[COL_MONTHLY_CURRENT]
-    assert "2026-11-27" in db.store[COL_MONTHLY_DELIVERY]
     assert "2026" in db.store[COL_MONTHLY_YEARLY]
     latest = db.store[COL_MONTHLY_CURRENT]["latest"]
     assert latest["summary"]["goal_achievers"] == 2
     assert latest["participants"][0]["tier"] == "super_rabbit"
 
-    # Rollover to December should auto-archive November
-    publish_monthly_update(db, res, report, today=datetime(2026, 12, 1, 7, 50, tzinfo=KST))
+    publish_monthly_update(db, res, today=datetime(2026, 12, 1, 7, 50, tzinfo=KST))
     assert "2026-11" in db.store[COL_MONTHLY_ARCHIVES]

@@ -65,13 +65,6 @@ rules_version = '2';
 //   - monthly_archives/{docId}
 //   - monthly_yearly/{docId}
 //
-// Server-Only Collections (Read/Write exclusively via Admin SDK):
-//   - monthly_delivery/{docId}
-//   - kakao_members/{docId}
-//   - kakao_invitations/{docId}
-//   - kakao_oauth_states/{docId}
-//   - kakao_deliveries/{docId}
-//
 // ===============================================================
 
 service cloud.firestore {
@@ -455,28 +448,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // 5. Server-Only Collections (Admin SDK read/write only)
-    match /monthly_delivery/{docId} {
-      allow read, write: if false;
-    }
-
-    match /kakao_members/{docId} {
-      allow read, write: if false;
-    }
-
-    match /kakao_invitations/{docId} {
-      allow read, write: if false;
-    }
-
-    match /kakao_oauth_states/{docId} {
-      allow read, write: if false;
-    }
-
-    match /kakao_deliveries/{docId} {
-      allow read, write: if false;
-    }
-
-    // 6. Default Deny-All Fallback
+    // 5. Default Deny-All Fallback
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,8 +1,7 @@
-"""Pure analytics, tiering, coaching summary, and yearly champion aggregation."""
+"""Pure analytics, tiering, and yearly champion aggregation."""
 
 from __future__ import annotations
 
-import re
 from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -15,7 +14,7 @@ SEOUL_BUSAN_ROUNDTRIP_KM = 800.0
 
 
 def build_coaching_report(result: ChallengeAnalysisResult) -> str:
-    """Build deterministic, rule-based coaching advice for Kakao delivery."""
+    """Build deterministic, rule-based progress summary."""
     remaining = max(0.0, result.target_distance_km - result.my_distance_km)
     if remaining <= 0:
         return (
@@ -39,31 +38,6 @@ def build_coaching_report(result: ChallengeAnalysisResult) -> str:
         f"목표까지 {remaining:.1f}km 남았습니다. "
         f"오늘 권장 {result.daily_req_for_goal:.1f}km 페이스를 유지해보세요! 🏃"
     )
-
-
-def coach_summary_text(result: ChallengeAnalysisResult, report: str) -> str:
-    """Build a compact message fitting Kakao's 200-character text template."""
-    clean_report = re.sub(r"(?m)^\s{0,3}#{1,6}\s*|[*_`>\[\]]", "", report)
-    clean_report = re.sub(r"^(안녕하세요|반갑습니다|안녕)[^.!\n]*[.!\n]\s*", "", clean_report)
-    clean_report = re.sub(r"^.*?Run-teller입니다[^.!\n]*[.!\n]\s*", "", clean_report)
-    clean_report = re.sub(r"^.*?AI\s*코치[^.!\n]*[.!\n]\s*", "", clean_report)
-    clean_report = " ".join(clean_report.split()).strip() or (
-        f"오늘 {result.daily_req_for_goal:.1f}km 러닝으로 목표를 채워보세요!"
-    )
-
-    challenge_label = (
-        result.challenge_name.split(":")[0].strip()
-        if ":" in result.challenge_name
-        else result.challenge_name[:18].strip()
-    )
-    header = (
-        f"[{challenge_label}]\n"
-        f"🏃 {result.my_distance_km:.1f}/{result.target_distance_km:.1f}km · 잔여 {result.remaining_days}일\n"
-        f"🎯 일일권장: {result.daily_req_for_goal:.1f}km/일 ({result.my_rank}위)"
-    )
-    budget = 195 - len(header) - 5
-    advice = clean_report[:budget].rstrip() if len(clean_report) > budget else clean_report
-    return f"{header}\n💡 {advice}"[:200]
 
 
 def infer_tier(distance_km: float, target_distance_km: float, achievement_tiers: dict[str, float] | None = None) -> str:

@@ -48,6 +48,5 @@ jobs:
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
           GARMIN_CHALLENGE_UUID: ${{ secrets.GARMIN_CHALLENGE_UUID }}
           REPORT_BASE_URL: ${{ vars.REPORT_BASE_URL || 'https://ku94run-challenge.web.app/monthly/' }}
-          KAKAO_SEND_ENABLED: 'false'
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: python main.py

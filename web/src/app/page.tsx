@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useChallenge } from '@/context/ChallengeContext';
 import TodayBoard from '@/components/TodayBoard';
 import Leaderboard from '@/components/Leaderboard';
 import MyRecord from '@/components/MyRecord';
@@ -14,14 +15,27 @@ type ActiveTab = 'today' | 'monthly' | 'leaderboard' | 'record' | 'admin';
 
 export default function MainPage() {
   const { user, profile, isAdmin, signInWithGoogle, signOut, openProfileModal } = useAuth();
-  const [activeTab, setActiveTab] = useState<ActiveTab>('today');
+  const { activeChallenge, loading: challengeLoading } = useChallenge();
+  const [activeTab, setActiveTab] = useState<ActiveTab>('monthly');
+  const hasUserNavigated = useRef(false);
+
+  const selectTab = (tab: ActiveTab) => {
+    hasUserNavigated.current = true;
+    setActiveTab(tab);
+  };
+
+  useEffect(() => {
+    if (!challengeLoading && !hasUserNavigated.current) {
+      setActiveTab(activeChallenge ? 'today' : 'monthly');
+    }
+  }, [challengeLoading, activeChallenge]);
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col bg-[#fbf8f5] dark:bg-[#121013]">
       {/* 1. 상단 탑바 헤더 */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#eadfe2] bg-white/95 px-3 backdrop-blur-md safe-top dark:border-[#34262b] dark:bg-[#1c1518]/95">
         <button
-          onClick={() => setActiveTab('today')}
+          onClick={() => selectTab(activeChallenge ? 'today' : 'monthly')}
           className="flex shrink-0 items-center gap-1.5 transition hover:opacity-85"
         >
           <span className="text-xl">🐯</span>
@@ -36,7 +50,7 @@ export default function MainPage() {
 
           {isAdmin && (
             <button
-              onClick={() => setActiveTab(activeTab === 'admin' ? 'today' : 'admin')}
+              onClick={() => selectTab(activeTab === 'admin' ? (activeChallenge ? 'today' : 'monthly') : 'admin')}
               className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-bold shadow-2xs transition active:scale-95 ${
                 activeTab === 'admin'
                   ? 'border-[#7a1735] bg-[#7a1735] text-white ring-2 ring-[#7a1735]/20'
@@ -85,17 +99,17 @@ export default function MainPage() {
 
       {/* 2. 메인 컨텐츠 영역 */}
       <main className="flex-1 p-4 pb-24">
-        {activeTab === 'today' && <TodayBoard onOpenAdmin={() => setActiveTab('admin')} />}
+        {activeTab === 'today' && <TodayBoard onOpenAdmin={() => selectTab('admin')} />}
         {activeTab === 'monthly' && <MonthlyDashboard />}
         {activeTab === 'leaderboard' && <Leaderboard />}
         {activeTab === 'record' && <MyRecord />}
-        {activeTab === 'admin' && <AdminPage onBack={() => setActiveTab('today')} />}
+        {activeTab === 'admin' && <AdminPage onBack={() => selectTab(activeChallenge ? 'today' : 'monthly')} />}
       </main>
 
       {/* 3. 하단 고정 네비게이션 바 */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 mx-auto flex h-16 max-w-md items-center justify-around border-t border-[#eadfe2] bg-white/95 px-1 shadow-lg backdrop-blur-md safe-bottom dark:border-[#34262b] dark:bg-[#1c1518]/95">
         <button
-          onClick={() => setActiveTab('today')}
+          onClick={() => selectTab('today')}
           className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition active:scale-95 ${
             activeTab === 'today'
               ? 'text-[#7a1735] dark:text-[#ff5e84]'
@@ -107,7 +121,7 @@ export default function MainPage() {
         </button>
 
         <button
-          onClick={() => setActiveTab('monthly')}
+          onClick={() => selectTab('monthly')}
           className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition active:scale-95 ${
             activeTab === 'monthly'
               ? 'text-[#7a1735] dark:text-[#ff5e84]'
@@ -119,7 +133,7 @@ export default function MainPage() {
         </button>
 
         <button
-          onClick={() => setActiveTab('leaderboard')}
+          onClick={() => selectTab('leaderboard')}
           className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition active:scale-95 ${
             activeTab === 'leaderboard'
               ? 'text-[#7a1735] dark:text-[#ff5e84]'
@@ -131,7 +145,7 @@ export default function MainPage() {
         </button>
 
         <button
-          onClick={() => setActiveTab('record')}
+          onClick={() => selectTab('record')}
           className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition active:scale-95 ${
             activeTab === 'record'
               ? 'text-[#7a1735] dark:text-[#ff5e84]'
@@ -144,7 +158,7 @@ export default function MainPage() {
 
         {isAdmin && (
           <button
-            onClick={() => setActiveTab('admin')}
+            onClick={() => selectTab('admin')}
             className={`flex h-full flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-bold transition active:scale-95 ${
               activeTab === 'admin'
                 ? 'text-[#7a1735] dark:text-[#ff5e84]'

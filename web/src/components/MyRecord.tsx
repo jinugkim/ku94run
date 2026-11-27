@@ -18,6 +18,18 @@ export default function MyRecord() {
     );
   }
 
+  if (!activeChallenge) {
+    return (
+      <div className="rounded-2xl border border-[#eadfe2] bg-white p-8 text-center shadow-sm space-y-2">
+        <div className="text-2xl">🏃</div>
+        <h3 className="text-sm font-bold text-gray-900">현재 진행 중인 크루 챌린지가 없습니다</h3>
+        <p className="text-xs text-gray-500">
+          새 크루 챌린지가 시작되면 개인 완주 도장판과 마일스톤 배지가 자동으로 열립니다.
+        </p>
+      </div>
+    );
+  }
+
   const runLogs = myLogs.filter((l) => l.type === 'run');
   const restLogs = myLogs.filter((l) => l.type === 'rest');
   const totalRuns = runLogs.length;

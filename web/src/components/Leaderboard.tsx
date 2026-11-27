@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useChallenge } from '@/context/ChallengeContext';
 import { useAuth } from '@/context/AuthContext';
 import { Trophy, Medal, Search, AlertTriangle, CheckCircle, History, FileSpreadsheet } from 'lucide-react';
-import { MILESTONES } from '@/lib/constants';
 import ArchiveModal from './ArchiveModal';
 import SheetMatrixModal from './SheetMatrixModal';
 
@@ -15,8 +14,34 @@ export default function Leaderboard() {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [isSheetModalOpen, setIsSheetModalOpen] = useState(false);
 
-  const maxRest = activeChallenge?.maxRestDays || 7;
-  const targetRuns = activeChallenge?.targetRuns || 100;
+  if (!activeChallenge) {
+    return (
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-[#eadfe2] bg-white p-6 text-center shadow-sm space-y-3">
+          <div className="text-2xl">🏆</div>
+          <h3 className="text-sm font-bold text-gray-900">현재 진행 중인 크루 챌린지가 없습니다</h3>
+          <p className="text-xs text-gray-500 leading-relaxed">
+            진행 중인 월간 가민 랭킹은 하단 <strong>월간</strong> 탭에서 확인하실 수 있으며,
+            <br />
+            지난 2026 시즌 공식 기록은 아래에서 바로 조회할 수 있습니다.
+          </p>
+          <div className="pt-1 flex justify-center">
+            <button
+              onClick={() => setIsArchiveOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#e2cb9b] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#765b26] shadow-2xs transition hover:bg-[#fbf4e2]"
+            >
+              <History size={14} />
+              <span>2026 시즌 명예의 전당 보기</span>
+            </button>
+          </div>
+        </div>
+        <ArchiveModal isOpen={isArchiveOpen} onClose={() => setIsArchiveOpen(false)} />
+      </div>
+    );
+  }
+
+  const maxRest = activeChallenge.maxRestDays || 7;
+  const targetRuns = activeChallenge.targetRuns || 100;
 
   // 100회 완주자 명예의 전당
   const finishers = participants.filter((p) => p.isFinished || p.totalRuns >= targetRuns);

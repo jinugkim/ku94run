@@ -26,7 +26,12 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 logger = logging.getLogger(__name__)
 KST = ZoneInfo("Asia/Seoul")
 
-_DEFAULT_REGISTRY = Path(__file__).resolve().parents[2] / "data" / "monthly" / "challenges"
+_PARENTS = Path(__file__).resolve().parents
+_DEFAULT_REGISTRY = (
+    _PARENTS[2] / "data" / "monthly" / "challenges"
+    if len(_PARENTS) > 2
+    else Path("/tmp/challenges")
+)
 REGISTRY_DIR = Path(os.getenv("REGISTRY_DIR", str(_DEFAULT_REGISTRY if _DEFAULT_REGISTRY.exists() else Path("/tmp/challenges"))))
 
 

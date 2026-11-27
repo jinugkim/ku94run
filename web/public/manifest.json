@@ -1,0 +1,22 @@
+{
+  "name": "KU94 RUN 100일 챌린지",
+  "short_name": "KU94 RUN",
+  "description": "고려대학교 94학번 러닝 모임 100일 챌린지",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf8f5",
+  "theme_color": "#7a1735",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

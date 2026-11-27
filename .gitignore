@@ -1,1 +1,34 @@
-gen-lang-client-0026306554-d0d201a18f11.json
+# Credentials & Secrets (NEVER COMMIT)
+*.pem
+*.key
+gen-lang-client-*.json
+*service-account*.json
+*credentials*.json
+kakao_refresh_tokens.json
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+node_modules/
+.next/
+out/
+
+# Firebase & Local tooling
+.firebase/
+firebase-debug.log
+firestore-debug.log
+.DS_Store
+*.code-workspace
+기본 UI.zip

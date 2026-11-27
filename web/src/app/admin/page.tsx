@@ -476,7 +476,7 @@ ${typeof window !== 'undefined' ? window.location.origin : 'https://ku94run-chal
             <FileSpreadsheet size={19} className="text-green-700 shrink-0" />
             <div className="min-w-0">
               <h2 className="font-bold text-gray-900 whitespace-nowrap truncate">
-                100일 출석부 · 구글 시트
+                출석부 · 구글 시트
               </h2>
               <p className="text-xs text-gray-500 truncate">
                 버튼 한 번으로 구글 시트와 웹앱 기록을 똑같이 맞춥니다

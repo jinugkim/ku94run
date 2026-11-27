@@ -7,7 +7,7 @@ import ProfileModal from '@/components/ProfileModal';
 
 export const metadata: Metadata = {
   title: 'KU94 RUN · 고려대 94 러닝 크루',
-  description: '고려대학교 94학번 러닝 모임 100일 챌린지 · 월간 가민 챌린지 통합 웹앱',
+  description: '고려대학교 94학번 러닝 크루 챌린지 · 월간 가민 챌린지 통합 웹앱',
   manifest: '/manifest.json',
   icons: {
     icon: '/icons/icon-192.png',

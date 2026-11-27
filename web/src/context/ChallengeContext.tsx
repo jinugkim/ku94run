@@ -15,7 +15,7 @@ import {
 import { db } from '@/lib/firebase';
 import { useAuth } from './AuthContext';
 import { Challenge, RunLog, ParticipantSummary } from '@/types';
-import { DEFAULT_CHALLENGE_CONFIG, MILESTONES } from '@/lib/constants';
+import { DEFAULT_CHALLENGE_CONFIG, getMilestones } from '@/lib/constants';
 import {
   DEFAULT_MASTER_SPREADSHEET_ID,
   DEFAULT_MASTER_SHEET_URL,
@@ -126,7 +126,7 @@ export function computeParticipantsSummary(
     }
 
     const badges: string[] = [];
-    MILESTONES.forEach((m) => {
+    getMilestones(targetRuns).forEach((m) => {
       if (summary.totalRuns >= m.count) {
         badges.push(String(m.count));
       }

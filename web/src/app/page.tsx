@@ -103,7 +103,7 @@ export default function MainPage() {
           }`}
         >
           <Home size={20} strokeWidth={activeTab === 'today' ? 2.5 : 2} />
-          <span>100일</span>
+          <span>챌린지</span>
         </button>
 
         <button

@@ -180,7 +180,7 @@ export function download2026MatrixCsv(
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `${challenge.title}_100일출석부시트.csv`);
+  link.setAttribute('download', `${challenge.title}_출석부시트.csv`);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

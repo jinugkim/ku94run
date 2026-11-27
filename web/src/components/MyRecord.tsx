@@ -4,7 +4,7 @@ import React from 'react';
 import { useChallenge } from '@/context/ChallengeContext';
 import { useAuth } from '@/context/AuthContext';
 import { Calendar as CalendarIcon, Trash2, Award } from 'lucide-react';
-import { MILESTONES } from '@/lib/constants';
+import { getMilestones } from '@/lib/constants';
 
 export default function MyRecord() {
   const { user } = useAuth();
@@ -72,7 +72,7 @@ export default function MyRecord() {
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 text-center">
-          {MILESTONES.map((m) => {
+          {getMilestones(targetRuns).map((m) => {
             const isUnlocked = totalRuns >= m.count;
             return (
               <div

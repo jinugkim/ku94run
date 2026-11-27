@@ -7,6 +7,8 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from pathlib import Path
+
 from analytics import build_coaching_report, compute_yearly_champion, infer_tier
 from firestore_publisher import (
     COL_MONTHLY_ARCHIVES,
@@ -14,6 +16,7 @@ from firestore_publisher import (
     COL_MONTHLY_YEARLY,
     publish_monthly_update,
 )
+from garmin_token_store import restore_tokens_from_firestore, save_tokens_to_firestore
 from models import ChallengeAnalysisResult, ParticipantProgress
 
 KST = ZoneInfo("Asia/Seoul")
@@ -158,3 +161,20 @@ def test_publish_monthly_update_and_rollover() -> None:
 
     publish_monthly_update(db, res, today=datetime(2026, 12, 1, 7, 50, tzinfo=KST))
     assert "2026-11" in db.store[COL_MONTHLY_ARCHIVES]
+
+
+def test_garmin_token_firestore_roundtrip(tmp_path: Path) -> None:
+    db = _MemDB()
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "oauth1_token.json").write_text('{"oauth_token": "abc"}', encoding="utf-8")
+    (src / "oauth2_token.json").write_text('{"access_token": "xyz"}', encoding="utf-8")
+
+    saved = save_tokens_to_firestore(db, src)
+    assert saved == 2
+
+    dst = tmp_path / "dst"
+    restored = restore_tokens_from_firestore(db, dst)
+    assert restored == 2
+    assert (dst / "oauth1_token.json").read_text(encoding="utf-8") == '{"oauth_token": "abc"}'
+    assert (dst / "oauth2_token.json").read_text(encoding="utf-8") == '{"access_token": "xyz"}'

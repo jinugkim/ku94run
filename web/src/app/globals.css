@@ -103,3 +103,34 @@ html, body {
   color: #f5e9ec;
   border-color: #3d2e35;
 }
+
+
+/* 다크모드 밝은 그라디언트 카드(PWA 배너, 명예의 전당, 출석부, 운영진) 가독성 보정 */
+.dark .from-\[\#f6fdf8\],
+.dark .from-\[\#fffdf5\],
+.dark .from-\[\#fffaf0\],
+.dark .from-\[\#fdf7f9\],
+.dark .from-amber-50,
+.dark .from-rose-50 {
+  background-image: none;
+  background-color: #1f171b;
+}
+.dark .border-green-200,
+.dark .border-green-300,
+.dark .border-\[\#e2cb9b\] {
+  border-color: #3d2e35;
+}
+.dark .text-\[\#5c4316\],
+.dark .text-\[\#765b26\] {
+  color: #f0cf85;
+}
+.dark .text-\[\#8c6b32\] {
+  color: #cbb07a;
+}
+.dark .text-green-900,
+.dark .text-green-800 {
+  color: #86efac;
+}
+.dark .bg-green-50 {
+  background-color: #162b1f;
+}

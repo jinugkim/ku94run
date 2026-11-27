@@ -31,25 +31,25 @@ export default function Leaderboard() {
     <div className="space-y-4">
       {/* 1. 완주자 명예의 전당 */}
       <div className="overflow-hidden rounded-2xl border border-[#e9d8b5] bg-gradient-to-br from-[#fffdf5] to-[#fff8ea] p-5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-[#e9d8b5]/60 pb-3">
+        <div className="flex flex-col gap-2.5 border-b border-[#e9d8b5]/60 pb-3">
           <div className="flex items-center gap-2">
-            <Trophy size={20} className="text-[#b08a42]" />
-            <div>
+            <Trophy size={20} className="shrink-0 text-[#b08a42]" />
+            <div className="min-w-0">
               <h3 className="font-bold text-[#5c4316]">{targetRuns}회 완주자 명예의 전당</h3>
               <p className="text-xs text-[#8c6b32]">{targetRuns}회 챌린지를 정복한 자랑스러운 동기들</p>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setIsSheetModalOpen(true)}
-              className="flex items-center gap-1 rounded-lg border border-green-300 bg-green-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-green-800 shadow-2xs whitespace-nowrap transition"
+              className="flex items-center gap-1 rounded-lg border border-green-300 bg-green-700 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-green-800 shadow-2xs whitespace-nowrap transition"
             >
               <FileSpreadsheet size={13} />
               <span>출석부 시트</span>
             </button>
             <button
               onClick={() => setIsArchiveOpen(true)}
-              className="flex items-center gap-1 rounded-lg border border-[#e2cb9b] bg-white px-2.5 py-1 text-[11px] font-bold text-[#765b26] hover:bg-[#fbf4e2] shadow-2xs whitespace-nowrap transition"
+              className="flex items-center gap-1 rounded-lg border border-[#e2cb9b] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#765b26] hover:bg-[#fbf4e2] shadow-2xs whitespace-nowrap transition"
             >
               <History size={13} />
               <span>2026 기록</span>

@@ -189,19 +189,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('Google Sign-In Error:', error);
       let errorMsg = error?.message || String(error);
 
-      if (error?.code === 'auth/operation-not-allowed') {
-        errorMsg = 'Firebase 콘솔에서 [Authentication] > [Sign-in method] > [Google] 로그인이 활성화되어 있지 않습니다.\n콘솔에서 활성화하거나 아래 개발용 모드로 테스트하세요.';
+      if (error?.code === 'auth/popup-blocked') {
+        errorMsg = '브라우저에서 로그인 팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.';
+      } else if (error?.code === 'auth/operation-not-allowed') {
+        errorMsg = 'Google 로그인이 활성화되어 있지 않습니다. 관리자에게 문의해 주세요.';
       } else if (error?.code === 'auth/unauthorized-domain') {
         errorMsg = '현재 도메인이 Firebase Authentication 승인된 도메인에 등록되어 있지 않습니다.';
       } else if (error?.code === 'auth/invalid-api-key') {
-        errorMsg = 'Firebase API 키가 유효하지 않습니다. .env.local 설정을 확인해 주세요.';
+        errorMsg = 'Firebase 설정을 확인해 주세요.';
       }
 
-      const useDevLogin = window.confirm(
-        `[Firebase 구글 로그인 오류]\n${errorMsg}\n\n👉 지금 바로 기능 테스트를 위해 '관리자 계정(jinug.kim@gmail.com)'으로 즉시 체험 로그인하시겠습니까?`
-      );
-      if (useDevLogin) {
-        signInAsDev('admin');
+      if (process.env.NODE_ENV === 'development') {
+        const useDevLogin = window.confirm(
+          `[개발 모드 구글 로그인 오류]\n${errorMsg}\n\n로컬 개발용 관리자 계정으로 테스트 로그인하시겠습니까?`
+        );
+        if (useDevLogin) {
+          signInAsDev('admin');
+        }
+      } else {
+        window.alert(`로그인 중 문제가 발생했습니다.\n${errorMsg}`);
       }
     }
   };

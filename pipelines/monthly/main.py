@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -62,13 +63,16 @@ def main() -> None:
                 )
                 logger.info("Auto-discovered active Garmin challenge: %s (UUID: %s)", title, challenge_uuid)
                 REGISTRY_DIR.mkdir(parents=True, exist_ok=True)
+                # Parse target distance (e.g. '130km' or '200k') from challenge title; pick max goal if multiple
+                km_matches = [float(m) for m in re.findall(r"(\d+(?:\.\d+)?)\s*k(?:m)?(?![a-zA-Z])", title, flags=re.IGNORECASE)]
+                inferred_target = max(km_matches) if km_matches else (config.challenge_target_distance_km or 200.0)
                 active_challenge = upsert_active_challenge(
                     registry_dir=REGISTRY_DIR,
                     year=today.year,
                     month=today.month,
                     title=title,
                     uuid=challenge_uuid,
-                    target_distance_km=config.challenge_target_distance_km or 200.0,
+                    target_distance_km=inferred_target,
                 )
                 target_distance_km = active_challenge.target_distance_km
         except Exception as exc:

@@ -15,8 +15,10 @@ from challenge_registry import load_active_challenge, upsert_active_challenge
 from config import Config
 from courier import ConsoleCourier, Courier, SlackCourier
 from firestore_publisher import (
+    COL_MONTHLY_ARCHIVES,
     DEFAULT_REPORT_URL,
     get_firestore_client,
+    normalize_archive_doc,
     publish_monthly_update,
     publish_yearly_aggregation,
 )
@@ -51,6 +53,43 @@ def main() -> None:
     active_challenge = None
 
     try:
+        # Optional one-shot archive backfill mode (does not overwrite monthly_current/latest)
+        archive_uuid = os.getenv("ARCHIVE_ONLY_UUID", "").strip()
+        if archive_uuid:
+            arch_year = int(os.getenv("ARCHIVE_ONLY_YEAR", str(today.year)))
+            arch_month = int(os.getenv("ARCHIVE_ONLY_MONTH", str(today.month)))
+            arch_target = float(os.getenv("ARCHIVE_ONLY_TARGET_KM", "200.0"))
+            raw = client.get_challenge_detail(archive_uuid)
+            result = ChallengeAnalyzer().analyze(raw, target_distance_km=arch_target)
+            doc = normalize_archive_doc(
+                {
+                    "year": arch_year,
+                    "month": arch_month,
+                    "title": result.challenge_name,
+                    "end_date": f"최종 기록 · {arch_year}-{arch_month:02d} 마감",
+                    "target_distance_km": result.target_distance_km,
+                    "participants": [
+                        {
+                            "name": p.display_name,
+                            "rank": int(p.rank),
+                            "distance_km": round(float(p.distance_km), 2),
+                        }
+                        for p in result.participants
+                    ],
+                }
+            )
+            db.collection(COL_MONTHLY_ARCHIVES).document(doc["year_month"]).set(doc)
+            yearly = publish_yearly_aggregation(db, arch_year)
+            logger.info(
+                "Backfilled monthly_archives/%s (%d runners, target %.1fkm); yearly %d total %.1fkm",
+                doc["year_month"],
+                len(doc["participants"]),
+                doc["target_distance_km"],
+                arch_year,
+                yearly["milestones"]["total_distance_km"],
+            )
+            return
+
         try:
             discovered = client.discover_crew_challenge(today=today)
             if discovered:
